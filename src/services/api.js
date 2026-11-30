@@ -165,6 +165,14 @@ export const registrarNota = async (datos) => {
 
     return res.json();
 };
+export const solicitarBoletin = async (estudianteId) => {
+    return leerRespuesta(
+        await fetch(`${BFF_URL}/api/bff/dashboard/boletines/${estudianteId}`, {
+            method: 'POST',
+            headers: await headers(),
+        })
+    );
+};
 
 export const getEstudiantesApoderado = async (apoderadoId) => {
     const res = await fetch(`${BFF_URL}/apoderados/${apoderadoId}/estudiantes`, {
@@ -188,7 +196,9 @@ const leerRespuesta = async (res) => {
     return data;
 };
 
+
 const rabbit = async (metodo, ruta, cuerpo) =>
+
     leerRespuesta(
         await fetch(`${RABBIT_URL}${ruta}`, {
             method: metodo,
@@ -196,24 +206,47 @@ const rabbit = async (metodo, ruta, cuerpo) =>
             body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         })
     );
-
-export const getColasSistema = () => rabbit('GET', '/queues');
-export const crearCola = (datos) => rabbit('POST', '/queues', datos);
-export const eliminarCola = (nombre) => rabbit('DELETE', `/queues/${encodeURIComponent(nombre)}`);
-export const purgarCola = (nombre) => rabbit('POST', `/queues/${encodeURIComponent(nombre)}/purge`);
+export const getColasSistema = () => rabbit('GET', '/colas');
+export const crearCola = (datos) => rabbit('POST', '/colas', datos);
+export const eliminarCola = (nombre) => rabbit('DELETE', `/colas/${encodeURIComponent(nombre)}`);
+export const purgarCola = (nombre) => rabbit('POST', `/colas/${encodeURIComponent(nombre)}/purgar`);
 export const crearExchange = (datos) => rabbit('POST', '/exchanges', datos);
 export const eliminarExchange = (nombre) => rabbit('DELETE', `/exchanges/${encodeURIComponent(nombre)}`);
 export const crearBinding = (datos) => rabbit('POST', '/bindings', datos);
-export const eliminarBinding = ({ queue, exchange, routingKey }) =>
-    rabbit(
-        'DELETE',
-        `/bindings?queue=${encodeURIComponent(queue)}&exchange=${encodeURIComponent(exchange)}&routingKey=${encodeURIComponent(routingKey ?? '')}`
-    );
+export const eliminarBinding = (datos) => rabbit('DELETE', '/bindings', datos); 
 
-export const solicitarBoletin = async (estudianteId) =>
-    leerRespuesta(
-        await fetch(`${BFF_URL}/api/bff/dashboard/boletines/${estudianteId}`, {
-            method: 'POST',
-            headers: await headers(),
-        })
-    );
+const KAFKA_URL = `${BFF_URL}/api/bff/kafka`;
+const kafka = async (metodo, ruta, cuerpo) => {
+    const res = await fetch(`${KAFKA_URL}${ruta}`, {
+        method: metodo,
+        headers: await headers(),
+        body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+    const texto = await res.text();
+    let datos = null;
+    if (texto) {
+        try {
+            datos = JSON.parse(texto);
+        } catch {
+            datos = { message: texto };
+        }
+    }
+    if (!res.ok) {
+        throw new Error(datos?.message || datos?.error || `Error
+
+${res.status}`);
+    }
+    return datos;
+};
+export const getTopicos = () => kafka('GET', '/topics');
+export const crearTopico = (datos) => kafka('POST', '/topics', datos);
+export const eliminarTopico = (nombre) => kafka('DELETE',
+    `/topics/${encodeURIComponent(nombre)}`);
+export const modificarConfigTopico = (nombre, datos) =>
+    kafka('PUT', `/topics/${encodeURIComponent(nombre)}/config`, datos);
+export const aumentarParticiones = (nombre, datos) =>
+    kafka('PUT', `/topics/${encodeURIComponent(nombre)}/partitions`, datos);
+export const getGruposConsumidores = () => kafka('GET', '/consumer-groups');
+
+export const getGrupoConsumidor = (id) => kafka('GET', `/consumer-
+groups/${encodeURIComponent(id)}`);

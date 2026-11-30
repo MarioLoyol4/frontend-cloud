@@ -164,7 +164,7 @@ describe('API Services (api.js)', () => {
         it('getEstudiantesApoderado llama a la ruta correcta', async () => {
             await getEstudiantesApoderado(9);
 
-            expect(fetch).toHaveBeenCalledWith(`${BFF_URL}/api/academic/apoderados/9/estudiantes`, {
+            expect(fetch).toHaveBeenCalledWith(`${BFF_URL}/apoderados/9/estudiantes`, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer mock-jwt-token'

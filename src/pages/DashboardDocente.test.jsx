@@ -14,8 +14,8 @@ vi.mock('../services/api', () => ({
     publicarComunicado: vi.fn(),
     crearEvaluacion: vi.fn(),
     registrarNota: vi.fn(),
+    solicitarBoletin: vi.fn(),
 }));
-
 describe('DashboardDocente Component', () => {
     beforeEach(() => {
         vi.clearAllMocks();

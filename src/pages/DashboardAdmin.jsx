@@ -1,5 +1,6 @@
 import NavBar from '../components/NavBar';
 import RabbitAdminPanel from '../components/RabbitAdminPanel';
+import KafkaAdminPanel from '../components/KafkaAdminPanel';
 
 function DashboardAdmin() {
     return (
