@@ -18,7 +18,7 @@ import {
     registrarNota
 } from './api';
 
-const BFF_URL = 'http://localhost:9090';
+const BFF_URL = import.meta.env.VITE_BFF_URL || 'http://localhost:9090';
 
 // Mock estricto y transparente de SessionStorage
 const mockSessionStorage = (() => {
@@ -37,7 +37,7 @@ Object.defineProperty(window, 'sessionStorage', {
 });
 
 // Mock de la función global de fetch
-global.fetch = vi.fn();
+vi.stubGlobal('fetch', vi.fn());
 
 describe('API Services (api.js)', () => {
 
@@ -164,7 +164,7 @@ describe('API Services (api.js)', () => {
         it('getEstudiantesApoderado llama a la ruta correcta', async () => {
             await getEstudiantesApoderado(9);
 
-            expect(fetch).toHaveBeenCalledWith(`${BFF_URL}/api/academic/apoderados/9/estudiantes`, {
+            expect(fetch).toHaveBeenCalledWith(`${BFF_URL}/apoderados/9/estudiantes`, {
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer mock-jwt-token'

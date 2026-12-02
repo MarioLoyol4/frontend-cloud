@@ -5,6 +5,6 @@ import DashboardAdmin from './DashboardAdmin';
 describe('DashboardAdmin Component', () => {
     it('debe renderizar el título Admin', () => {
         render(<DashboardAdmin />);
-        expect(screen.getByRole('heading', { name: /Admin/i })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Panel de administración' })).toBeInTheDocument();
     });
 });
