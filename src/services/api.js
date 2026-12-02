@@ -1,8 +1,8 @@
 import { msalInstance } from '../msalInstance';
 import { loginRequest } from '../authConfig';
 
-const BFF_URL = 'http://localhost:9090';
-const RABBIT_URL = `${BFF_URL}/api/bff/dashboard/rabbit`;
+const BFF_URL =  import.meta.env.VITE_BFF_URL ||'http://localhost:9090';
+const RABBIT_URL = `${BFF_URL}/api/bff/rabbit`;
 
 export const obtenerRol = () => sessionStorage.getItem('rol');
 export const obtenerToken = () => sessionStorage.getItem('token');
@@ -251,5 +251,4 @@ export const aumentarParticiones = (nombre, datos) =>
     kafka('PUT', `/topics/${encodeURIComponent(nombre)}/partitions`, datos);
 export const getGruposConsumidores = () => kafka('GET', '/consumer-groups');
 
-export const getGrupoConsumidor = (id) => kafka('GET', `/consumer-
-groups/${encodeURIComponent(id)}`);
+export const getGrupoConsumidor = (id) => kafka('GET', `/consumer-groups/${encodeURIComponent(id)}`);

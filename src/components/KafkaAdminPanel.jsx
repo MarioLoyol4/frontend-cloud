@@ -215,10 +215,6 @@ eliminado`);
             <h3>Consumer groups</h3>
             <ul className="kafka-grupos">
 
-                Guía EP5 (Kafka) sobre tu proyecto: código a agregar y correcciones
-
-                Page 50 of 63
-
                 {grupos.map((g) => (
                     <li key={g}>
                         {g} <button type="button" onClick={() =>

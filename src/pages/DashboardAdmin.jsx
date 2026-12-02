@@ -9,6 +9,7 @@ function DashboardAdmin() {
             <main className="admin-main">
                 <h1>Panel de administración</h1>
                 <RabbitAdminPanel />
+                <KafkaAdminPanel />
             </main>
         </>
     );
