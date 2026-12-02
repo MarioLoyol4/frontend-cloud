@@ -1,79 +1,51 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Login from './Login';
-import { login, guardarToken } from '../services/api';
-import { BrowserRouter } from 'react-router-dom';
+import { InteractionStatus } from '@azure/msal-browser';
+import { loginRequest } from '../authConfig';
+import { useMsal } from '@azure/msal-react';
 
-// Imitar (Mockear) el archivo api.js (equivalente al @Mock de Mockito)
-vi.mock('../services/api', () => ({
-    login: vi.fn(),
-    guardarToken: vi.fn(),
+vi.mock('@azure/msal-react', () => ({
+    useMsal: vi.fn(),
 }));
 
-// Mockear react-router para capturar la redirección (useNavigate)
-const mockNavigate = vi.fn();
-vi.mock('react-router-dom', async (importOriginal) => {
-    const actual = await importOriginal();
-    return {
-        ...actual,
-        useNavigate: () => mockNavigate,
-    };
-});
-
 describe('Login Component', () => {
+    let loginRedirect;
+
     beforeEach(() => {
-        vi.clearAllMocks(); // Limpiamos los mocks antes de cada test para no cruzar estados
+        vi.clearAllMocks();
+        loginRedirect = vi.fn().mockResolvedValue(undefined);
+        useMsal.mockReturnValue({
+            instance: { loginRedirect },
+            inProgress: InteractionStatus.None,
+        });
     });
 
-    it('debe renderizar los campos del formulario correctamente', () => {
-        render(<BrowserRouter><Login /></BrowserRouter>);
-        
-        // Verificamos elementos del DOM
+    it('muestra la opción de iniciar sesión con Microsoft', () => {
+        render(<Login />);
+
         expect(screen.getByRole('heading', { name: /Iniciar Sesión/i })).toBeInTheDocument();
-        expect(screen.getByLabelText(/RUT/i)).toBeInTheDocument();
-        expect(screen.getByLabelText(/Contraseña/i)).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /Ingresar/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Iniciar sesión con Microsoft/i })).toBeInTheDocument();
     });
 
-    it('debe mostrar mensaje de error si el login falla', async () => {
-        // Configuramos el comportamiento de "login" simulando Mockito: when(login()).thenReturn(...)
-        login.mockResolvedValueOnce({ error: 'Credenciales inválidas' });
+    it('inicia el flujo de Microsoft al hacer clic', () => {
+        render(<Login />);
 
-        render(<BrowserRouter><Login /></BrowserRouter>);
+        fireEvent.click(screen.getByRole('button', { name: /Iniciar sesión con Microsoft/i }));
 
-        // Escribimos en los inputs (Simular escritura)
-        fireEvent.change(screen.getByLabelText(/RUT/i), { target: { value: '12345678-9' } });
-        fireEvent.change(screen.getByLabelText(/Contraseña/i), { target: { value: 'password123' } });
-        
-        // Hacemos clic en ingresar
-        fireEvent.click(screen.getByRole('button', { name: /Ingresar/i }));
-
-        // Esperamos que el mensaje de error aparezca en pantalla
-        await waitFor(() => {
-            expect(screen.getByText('Credenciales inválidas')).toBeInTheDocument();
-        });
-
-        // Verificamos interacciones con los métodos (equivalente a verify(api, times(1)))
-        expect(login).toHaveBeenCalledWith('12345678-9', 'password123');
-        expect(guardarToken).not.toHaveBeenCalled(); // No debe guardar si falla
+        expect(loginRedirect).toHaveBeenCalledWith(loginRequest);
     });
 
-    it('debe guardar token y redirigir a /admin si el rol es ADMIN', async () => {
-        // Mock de un login exitoso
-        login.mockResolvedValueOnce({ token: 'fake-token-123', rol: 'ADMIN' });
-
-        render(<BrowserRouter><Login /></BrowserRouter>);
-
-        fireEvent.change(screen.getByLabelText(/RUT/i), { target: { value: 'admin-rut' } });
-        fireEvent.change(screen.getByLabelText(/Contraseña/i), { target: { value: 'adminpass' } });
-        fireEvent.click(screen.getByRole('button', { name: /Ingresar/i }));
-
-        // Esperar a que se guarden los datos
-        await waitFor(() => {
-            expect(guardarToken).toHaveBeenCalledWith('fake-token-123', 'ADMIN');
+    it('deshabilita el botón mientras MSAL procesa la autenticación', () => {
+        useMsal.mockReturnValue({
+            instance: { loginRedirect },
+            inProgress: InteractionStatus.Login,
         });
+        render(<Login />);
 
-        // En Mockito sería: verify(navigate, times(1)).navigate("/admin")
-        expect(mockNavigate).toHaveBeenCalledWith('/admin');
+        const button = screen.getByRole('button', { name: 'Cargando...' });
+        expect(button).toBeDisabled();
+        fireEvent.click(button);
+        expect(loginRedirect).not.toHaveBeenCalled();
     });
 });

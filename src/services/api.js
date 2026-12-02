@@ -1,8 +1,8 @@
 import { msalInstance } from '../msalInstance';
 import { loginRequest } from '../authConfig';
 
-const BFF_URL = 'http://localhost:9090';
-const RABBIT_URL = `${BFF_URL}/api/bff/dashboard/rabbit`;
+const BFF_URL =  import.meta.env.VITE_BFF_URL ||'http://localhost:9090';
+const RABBIT_URL = `${BFF_URL}/api/bff/rabbit`;
 
 export const obtenerRol = () => sessionStorage.getItem('rol');
 export const obtenerToken = () => sessionStorage.getItem('token');
@@ -215,6 +215,14 @@ export const eliminarExchange = (nombre) => rabbit('DELETE', `/exchanges/${encod
 export const crearBinding = (datos) => rabbit('POST', '/bindings', datos);
 export const eliminarBinding = (datos) => rabbit('DELETE', '/bindings', datos); 
 
+export const solicitarBoletin = async (estudianteId) =>
+    leerRespuesta(
+        await fetch(`${BFF_URL}/api/bff/dashboard/boletines/${estudianteId}`, {
+            method: 'POST',
+            headers: await headers(),
+        })
+    );
+
 const KAFKA_URL = `${BFF_URL}/api/bff/kafka`;
 const kafka = async (metodo, ruta, cuerpo) => {
     const res = await fetch(`${KAFKA_URL}${ruta}`, {
@@ -248,5 +256,4 @@ export const aumentarParticiones = (nombre, datos) =>
     kafka('PUT', `/topics/${encodeURIComponent(nombre)}/partitions`, datos);
 export const getGruposConsumidores = () => kafka('GET', '/consumer-groups');
 
-export const getGrupoConsumidor = (id) => kafka('GET', `/consumer-
-groups/${encodeURIComponent(id)}`);
+export const getGrupoConsumidor = (id) => kafka('GET', `/consumer-groups/${encodeURIComponent(id)}`);

@@ -36,7 +36,7 @@ function KafkaAdminPanel() {
     useEffect(() => {
         cargar();
     }, [cargar]);
-    
+
     const ejecutar = async (accion, mensajeOk) => {
         try {
             await accion();
@@ -135,7 +135,6 @@ eliminado`);
                     })} />
 
                 <input type="number" min="1" title="Particiones" value=
-
 
                 {form.partitions}
 

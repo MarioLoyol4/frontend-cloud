@@ -18,7 +18,7 @@ import {
     registrarNota
 } from './api';
 
-const BFF_URL = 'http://localhost:9090';
+const BFF_URL = import.meta.env.VITE_BFF_URL || 'http://localhost:9090';
 
 // Mock estricto y transparente de SessionStorage
 const mockSessionStorage = (() => {
@@ -37,7 +37,7 @@ Object.defineProperty(window, 'sessionStorage', {
 });
 
 // Mock de la función global de fetch
-global.fetch = vi.fn();
+vi.stubGlobal('fetch', vi.fn());
 
 describe('API Services (api.js)', () => {
 

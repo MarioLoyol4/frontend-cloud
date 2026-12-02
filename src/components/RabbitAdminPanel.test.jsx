@@ -1,9 +1,9 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import RabbitAdminPanel from './RabbitAdminPanel';
-import * as api from '../../services/api';
+import * as api from '../services/api';
 
-vi.mock('../../services/api', () => ({
+vi.mock('../services/api', () => ({
     getColasSistema: vi.fn().mockResolvedValue([
         { name: 'notificaciones.nota.queue', exists: true, messages: 0, consumers: 1 },
         { name: 'notificaciones.nota.queue.dlq', exists: true, messages: 2, consumers: 0 },
