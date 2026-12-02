@@ -165,6 +165,14 @@ export const registrarNota = async (datos) => {
 
     return res.json();
 };
+export const solicitarBoletin = async (estudianteId) => {
+    return leerRespuesta(
+        await fetch(`${BFF_URL}/api/bff/dashboard/boletines/${estudianteId}`, {
+            method: 'POST',
+            headers: await headers(),
+        })
+    );
+};
 
 export const getEstudiantesApoderado = async (apoderadoId) => {
     const res = await fetch(`${BFF_URL}/apoderados/${apoderadoId}/estudiantes`, {
@@ -188,7 +196,9 @@ const leerRespuesta = async (res) => {
     return data;
 };
 
+
 const rabbit = async (metodo, ruta, cuerpo) =>
+
     leerRespuesta(
         await fetch(`${RABBIT_URL}${ruta}`, {
             method: metodo,
@@ -196,19 +206,14 @@ const rabbit = async (metodo, ruta, cuerpo) =>
             body: cuerpo ? JSON.stringify(cuerpo) : undefined,
         })
     );
-
-export const getColasSistema = () => rabbit('GET', '/queues');
-export const crearCola = (datos) => rabbit('POST', '/queues', datos);
-export const eliminarCola = (nombre) => rabbit('DELETE', `/queues/${encodeURIComponent(nombre)}`);
-export const purgarCola = (nombre) => rabbit('POST', `/queues/${encodeURIComponent(nombre)}/purge`);
+export const getColasSistema = () => rabbit('GET', '/colas');
+export const crearCola = (datos) => rabbit('POST', '/colas', datos);
+export const eliminarCola = (nombre) => rabbit('DELETE', `/colas/${encodeURIComponent(nombre)}`);
+export const purgarCola = (nombre) => rabbit('POST', `/colas/${encodeURIComponent(nombre)}/purgar`);
 export const crearExchange = (datos) => rabbit('POST', '/exchanges', datos);
 export const eliminarExchange = (nombre) => rabbit('DELETE', `/exchanges/${encodeURIComponent(nombre)}`);
 export const crearBinding = (datos) => rabbit('POST', '/bindings', datos);
-export const eliminarBinding = ({ queue, exchange, routingKey }) =>
-    rabbit(
-        'DELETE',
-        `/bindings?queue=${encodeURIComponent(queue)}&exchange=${encodeURIComponent(exchange)}&routingKey=${encodeURIComponent(routingKey ?? '')}`
-    );
+export const eliminarBinding = (datos) => rabbit('DELETE', '/bindings', datos); 
 
 export const solicitarBoletin = async (estudianteId) =>
     leerRespuesta(

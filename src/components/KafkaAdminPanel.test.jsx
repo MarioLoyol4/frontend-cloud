@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import KafkaAdminPanel from './KafkaAdminPanel';
 import * as api from '../services/api';
-vi.mock('../services/api');
++vi.mock('../services/api');
 describe('KafkaAdminPanel', () => {
     it('lista los tópicos y los consumer groups', async () => {
         api.getTopicos.mockResolvedValue([
